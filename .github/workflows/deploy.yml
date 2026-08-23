@@ -1,0 +1,36 @@
+name: Deploy AURELIS
+
+# Build on the VPS self-hosted runner and publish the static bundle to
+# /Milan/aurelis, which nginx serves at https://aurelis.duforge.tech.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-aurelis
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: [self-hosted, aurelis]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build
+        run: npm run build
+
+      - name: Publish to /Milan/aurelis
+        run: |
+          test -f dist/index.html
+          rsync -a --delete \
+            --exclude='.git' \
+            ./dist/ /Milan/aurelis/
+
+      - name: Done
+        run: echo "Deployed $(git rev-parse --short HEAD) to https://aurelis.duforge.tech"
