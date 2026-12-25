@@ -1,0 +1,7 @@
+services:
+  aurelis:
+    build: .
+    container_name: aurelis-web
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8500:80"
